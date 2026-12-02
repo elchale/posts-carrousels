@@ -1,0 +1,13 @@
+{
+  "name": "Sloppreme",
+  "tag": "@sloppreme",
+  "logo": "logo.png",
+  "lang": "en",
+  "display_font": "BagelFatOne-Regular.ttf",
+  "display_weight": 400,
+  "accent_font": "BagelFatOne-Regular.ttf",
+  "body_font": "Inter[opsz,wght].ttf",
+  "frame": "#C6FF00",
+  "f1": {"accent": "#C6FF00", "flat_bg": "#000000", "flat_text": "#FFFFFF"},
+  "roles_note": "Rebrand of Pumpkin Art Co (2026-12-02). Read off the logo + store theme: black #000000, white #FFFFFF, acid green #C6FF00 accent (the store's accent). Logo = white drippy bubble wordmark on transparent; display = Bagel Fat One (round bubble, closest to the logo). Never Supreme trade dress (no red box, no Futura italic, never the word). Tag @sloppreme is the planned handle: confirm before rendering slides."
+}
