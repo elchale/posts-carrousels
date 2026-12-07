@@ -61,6 +61,12 @@ const HASH_CACHE = path.join(DATA, '.hashes.json')
 let hashCache = {}
 const hashNext = {}
 
+/* MARCAS SIN DECODIFICAR (regla dura, copyright, CLIPPING/sloppreme/IMAGE_RULE.md): las fotos de Sloppreme
+ * llevan sus diseños con copyright y NADIE las abre, ni un script: ni sharp, ni huella del contenido. Su
+ * preview y su miniatura son el MISMO archivo original (enlace duro), y la huella sale de (tamaño, mtime). */
+const NO_DECODE = new Set(['sloppreme'])
+const noDecode = (src) => NO_DECODE.has(path.relative(BRANDS_DIR, src).split(path.sep)[0])
+
 function fingerprint(src) {
   const rel = path.relative(ROOT, src).split(path.sep).join('/')
   let st
@@ -70,6 +76,7 @@ function fingerprint(src) {
     return '0'
   }
   const stamp = `${st.size}:${Math.round(st.mtimeMs)}`
+  if (noDecode(src)) return crypto.createHash('sha1').update(`${rel}:${stamp}`).digest('hex').slice(0, 10)
   const hit = hashCache[rel]
   if (hit && hit.stamp === stamp) {
     hashNext[rel] = hit
@@ -212,6 +219,11 @@ const cacheKeep = new Set()
 const resizeJobs = new Map()
 
 function queueResize(src, dest, width, quality, counter) {
+  if (noDecode(src)) { // ver NO_DECODE: el original tal cual, sin redimensionar
+    linkOrCopy(src, dest)
+    stats[counter]++
+    return
+  }
   managed.add(path.resolve(dest))
   /* El apunte en cacheKeep va ANTES del atajo de abajo: en local `public/` ya
    * está poblado, así que casi nada llega a la cola — y la poda del final se
@@ -293,7 +305,7 @@ function listDirs(dir) {
 function listSlides(dir) {
   try {
     return fs.readdirSync(dir)
-      .filter((f) => /^\d+\.(jpe?g|png)$/i.test(f))
+      .filter((f) => /^\d+\.(jpe?g|png|webp)$/i.test(f))
       .sort()
   } catch {
     return []
@@ -430,7 +442,8 @@ for (const brandId of listDirs(BRANDS_DIR)) {
       if (!formats.ig && !formats.tt) continue
 
       const coverSrc = path.join(postDir, formats.ig ? 'ig' : 'tt', listSlides(path.join(postDir, formats.ig ? 'ig' : 'tt'))[0])
-      const thumbRel = `${brandId}/${seriesId}/${slug}.jpg`
+      /* Sin decodificar, la miniatura es el original: conserva su extensión real */
+      const thumbRel = `${brandId}/${seriesId}/${slug}${noDecode(coverSrc) ? path.extname(coverSrc).toLowerCase() : '.jpg'}`
       const coverV = fingerprint(coverSrc)
       if (!SOLO_MANIFEST) queueResize(coverSrc, path.join(PUBLIC, 'thumb', thumbRel), 300, 68, 'thumbs')
 
@@ -446,7 +459,7 @@ for (const brandId of listDirs(BRANDS_DIR)) {
         series: seriesId,
         seriesLabel: label,
         slug,
-        date: postDate(seriesId, slug),
+        date: copy.date || postDate(seriesId, slug), // copy.date: posts no mensuales con fecha (status de Sloppreme)
         order: copy.order ?? 999,
         /* F1: los `*asteriscos*` marcan el tramo de acento para el renderer;
          * en el título de la app se limpian */
