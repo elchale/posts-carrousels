@@ -165,6 +165,12 @@ MEDIA_BASE=https://storage.googleapis.com/qolca-basic-santiago/carruseles npm ru
 git add data/index.json && git commit && git push
 ```
 
+**Sloppreme se publica solo:** la tarea programada "Sloppreme Status Posts" (cada 5 min) corre
+`CLIPPING/sloppreme/tools/sloppreme_status_posts.mjs`, que hace esta misma cadena para cada foto que cae en
+`CLIPPING/sloppreme/status_inbox/` y commitea solo `data/index.json` (con SOLO la marca sloppreme cambiada) +
+`brands/sloppreme/posts/status.json`. Esas fotos nunca se decodifican (`NO_DECODE` en build-index). Ver
+`brands/sloppreme/README.md`.
+
 El `rsync` solo sube lo que cambió, así que una tanda nueva cuesta segundos.
 **El orden importa**: subir primero, commitear el manifest después. Al revés, el
 deploy apuntaría a láminas que todavía no existen en el bucket.
