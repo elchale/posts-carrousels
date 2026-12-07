@@ -21,7 +21,7 @@ export default async function Page({ params }) {
 
   return (
     <BrandScreen
-      brand={{ id: brand.id, name: brand.name, tag: brand.tag, label: brand.label, series: brand.series }}
+      brand={{ id: brand.id, name: brand.name, tag: brand.tag, label: brand.label, series: brand.series, shuffle: !!brand.shuffle }}
       posts={brand.posts.map(summarize)}
     />
   )

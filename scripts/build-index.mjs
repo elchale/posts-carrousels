@@ -397,6 +397,7 @@ for (const brandId of listDirs(BRANDS_DIR)) {
     accent: chrome.accent,
     accent2: chrome.accent2,
     label: chrome.label,
+    shuffle: !!conf.shuffle, // brand.json "shuffle": the app shows its posts in a new random order on every visit
     series: [],
     posts: [],
   }

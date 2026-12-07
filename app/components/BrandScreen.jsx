@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Back } from './Icons'
 import { esHoy, fmtFecha, useHoy } from '../lib/fecha'
 import { isPublished, isStarted, useMarks } from '../lib/store'
@@ -10,7 +10,24 @@ import { isPublished, isStarted, useMarks } from '../lib/store'
  * navigation, so the choice is parked in the module instead of in component state. */
 const lastFilter = new Map()
 
-export default function BrandScreen({ brand, posts }) {
+/* Fisher-Yates: a fresh random order. */
+function shuffled(list) {
+  const a = [...list]
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[a[i], a[j]] = [a[j], a[i]]
+  }
+  return a
+}
+
+export default function BrandScreen({ brand, posts: allPosts }) {
+  /* brand.json "shuffle" (Sloppreme): a new random order on every visit. Done
+   * after mount so the server render and the first client render agree; until
+   * then the grid stays empty instead of flashing the manifest order. */
+  const [order, setOrder] = useState(null)
+  useEffect(() => { if (brand.shuffle) setOrder(shuffled(allPosts)) }, [brand.shuffle, allPosts])
+  const posts = allPosts
+  const ordered = brand.shuffle ? order || [] : allPosts
   const saved = lastFilter.get(brand.id) || { series: 'all', pending: true }
   const [series, setSeries] = useState(saved.series)
   const [pending, setPending] = useState(saved.pending)
@@ -31,7 +48,7 @@ export default function BrandScreen({ brand, posts }) {
     return map
   }, [posts, marks])
 
-  const visible = posts.filter((p) => {
+  const visible = ordered.filter((p) => {
     if (series !== 'all' && p.series !== series) return false
     if (pending && isPublished(marks.posts[p.id])) return false
     return true
@@ -80,7 +97,7 @@ export default function BrandScreen({ brand, posts }) {
         </div>
       </header>
 
-      {visible.length === 0 ? (
+      {brand.shuffle && !order ? null : visible.length === 0 ? (
         <div className="empty">
           <b>Nada pendiente por aquí</b>
           {pending ? 'Ya publicaste todo lo de este filtro.' : 'No hay posts en esta serie.'}
